@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Subtle glowing ring -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,20 A34,34 0 1,1 53.99,20 Z"
+        android:strokeWidth="2.5"
+        android:strokeColor="#06B6D4" />
+    <!-- Primary person silhouette (center) -->
+    <path
+        android:fillColor="#A855F7"
+        android:pathData="M54,32 C58.4,32 62,35.6 62,40 C62,44.4 58.4,48 54,48 C49.6,48 46,44.4 46,40 C46,35.6 49.6,32 54,32 Z" />
+    <path
+        android:fillColor="#22C55E"
+        android:pathData="M39,70 C39,59 45.5,53 54,53 C62.5,53 69,59 69,70 L69,74 L39,74 Z" />
+    <!-- Virtual counting line -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M24,62 L84,62"
+        android:strokeWidth="3"
+        android:strokeColor="#22D3EE" />
+</vector>

@@ -1,0 +1,19 @@
+__pycache__/
+*.py[cod]
+venv/
+.env
+data/
+models/
+*.db
+*.db-wal
+*.db-shm
+.DS_Store
+
+# Android build outputs
+android/.gradle/
+android/local.properties
+android/build/
+android/app/build/
+android/.idea/
+android/*.iml
+android/app/*.iml

@@ -1,0 +1,4 @@
+Flask>=3.0.0
+numpy>=1.24.0
+# On Raspberry Pi 3, python3-opencv is installed via apt (setup_pi.sh).
+# TFLite runtime (ai-edge-litert or tflite-runtime) is installed by setup_pi.sh.

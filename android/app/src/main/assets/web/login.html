@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log Masuk — Smart People AI</title>
+    <style>
+        :root {
+            --bg: #0b1120;
+            --card: #111827;
+            --border: #1e293b;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --accent: #06b6d4;
+            --danger: #ef4444;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: radial-gradient(circle at top, #1e1b4b 0%, var(--bg) 60%);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        .login-card {
+            width: 100%;
+            max-width: 390px;
+            background: rgba(17, 24, 39, 0.92);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--accent);
+            background: rgba(6, 182, 212, 0.12);
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 1rem;
+        }
+        h1 { font-size: 1.45rem; font-weight: 700; margin-bottom: 0.35rem; }
+        p.sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 1.5rem; }
+        .error {
+            background: rgba(239, 68, 68, 0.14);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            color: #fca5a5;
+            padding: 0.75rem 0.9rem;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+        }
+        .field { margin-bottom: 1rem; }
+        label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 0.4rem; }
+        input {
+            width: 100%;
+            padding: 0.72rem 0.9rem;
+            border-radius: 10px;
+            border: 1px solid #334155;
+            background: #0f172a;
+            color: var(--text);
+            font-size: 0.95rem;
+            outline: none;
+        }
+        input:focus { border-color: var(--accent); }
+        button {
+            width: 100%;
+            margin-top: 0.5rem;
+            padding: 0.8rem;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #06b6d4, #6366f1);
+            color: white;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .footer { margin-top: 1.25rem; text-align: center; font-size: 0.75rem; color: #64748b; }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <div class="badge">● ANDROID PEOPLE AI</div>
+        <h1>Smart People Monitor</h1>
+        <p class="sub">Log masuk untuk memantau kiraan Masuk, Keluar &amp; Anggaran Di Dalam secara masa nyata.</p>
+        {{ERROR_BLOCK}}
+        <form method="POST">
+            <div class="field">
+                <label for="username">Nama Pengguna</label>
+                <input id="username" name="username" type="text" autocomplete="username" required autofocus>
+            </div>
+            <div class="field">
+                <label for="password">Kata Laluan</label>
+                <input id="password" name="password" type="password" autocomplete="current-password" required>
+            </div>
+            <button type="submit">Log Masuk</button>
+        </form>
+        <div class="footer">Smart People AI • Web Server Terbina (Port 8080)</div>
+    </div>
+</body>
+</html>

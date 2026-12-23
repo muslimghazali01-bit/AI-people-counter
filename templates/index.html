@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart People Control Center</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --bg: #0b1120;
+            --panel: #111827;
+            --panel-alt: #0f172a;
+            --border: #1e293b;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --cyan: #06b6d4;
+            --green: #22c55e;
+            --amber: #f59e0b;
+            --purple: #a855f7;
+            --red: #ef4444;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 0.9rem 1.5rem;
+            background: rgba(17, 24, 39, 0.95);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            backdrop-filter: blur(8px);
+        }
+        .brand { display: flex; align-items: center; gap: 0.75rem; }
+        .brand-dot {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 10px var(--green);
+            animation: pulse 1.6s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.85); }
+        }
+        .brand h1 { font-size: 1.08rem; font-weight: 700; letter-spacing: 0.01em; }
+        .brand span { font-size: 0.78rem; color: var(--muted); display: block; }
+
+        .header-actions { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
+        .pill {
+            font-size: 0.76rem;
+            padding: 0.35rem 0.75rem;
+            border-radius: 999px;
+            background: var(--panel-alt);
+            border: 1px solid var(--border);
+            color: var(--muted);
+        }
+        .pill strong { color: var(--cyan); }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.5rem 0.9rem;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            border: 1px solid var(--border);
+            background: var(--panel-alt);
+            color: var(--text);
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s;
+        }
+        .btn:hover { background: #1e293b; border-color: #334155; }
+        .btn-primary { background: rgba(6, 182, 212, 0.16); border-color: rgba(6, 182, 212, 0.45); color: #67e8f9; }
+        .btn-primary:hover { background: rgba(6, 182, 212, 0.28); }
+        .btn-danger { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+        .btn-danger:hover { background: rgba(239, 68, 68, 0.28); }
+
+        main {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 1.25rem;
+            display: grid;
+            gap: 1.25rem;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+        }
+        .kpi-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.1rem 1.25rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .kpi-card::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: var(--card-accent, var(--cyan));
+        }
+        .kpi-card.capacity-alert {
+            border-color: rgba(239, 68, 68, 0.7);
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.2);
+        }
+        .kpi-label {
+            font-size: 0.78rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            font-weight: 600;
+        }
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: 800;
+            margin: 0.35rem 0 0.2rem;
+            font-variant-numeric: tabular-nums;
+        }
+        .kpi-sub { font-size: 0.78rem; color: var(--muted); }
+
+        .content-grid, .bottom-grid {
+            display: grid;
+            grid-template-columns: 1.65fr 1fr;
+            gap: 1.25rem;
+            align-items: start;
+        }
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.9rem 1.15rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .card-title { font-size: 0.92rem; font-weight: 700; }
+        .card-body { padding: 1.15rem; }
+
+        .video-wrap {
+            position: relative;
+            background: #020617;
+            aspect-ratio: 16 / 9;
+            width: 100%;
+            overflow: hidden;
+        }
+        .video-wrap img { width: 100%; height: 100%; object-fit: contain; display: block; }
+        .live-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 6px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(34, 197, 94, 0.55);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: #bbf7d0;
+        }
+
+        .control-group { margin-bottom: 0.9rem; }
+        .control-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.82rem;
+            margin-bottom: 0.35rem;
+            color: var(--muted);
+        }
+        .control-row strong { color: var(--text); font-variant-numeric: tabular-nums; }
+        input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; }
+        select, input[type="number"] {
+            width: 100%;
+            padding: 0.5rem 0.7rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--panel-alt);
+            color: var(--text);
+            font-size: 0.84rem;
+            outline: none;
+        }
+        .toggle-list { display: grid; gap: 0.55rem; margin: 0.9rem 0 1.1rem; }
+        .toggle-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.6rem 0.85rem;
+            background: var(--panel-alt);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.84rem;
+        }
+        .toggle-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--cyan);
+            cursor: pointer;
+        }
+        .save-toast { font-size: 0.76rem; color: var(--green); min-height: 1.1rem; margin-top: 0.4rem; }
+
+        .chart-box { height: 270px; position: relative; }
+        .event-list {
+            list-style: none;
+            display: grid;
+            gap: 0.5rem;
+            max-height: 270px;
+            overflow-y: auto;
+        }
+        .event-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.55rem 0.75rem;
+            background: var(--panel-alt);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.82rem;
+        }
+        .tag { font-size: 0.72rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; }
+        .tag-masuk { background: rgba(34, 197, 94, 0.16); color: #86efac; }
+        .tag-keluar { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+        .muted-time { color: var(--muted); font-size: 0.76rem; font-variant-numeric: tabular-nums; }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.78);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            padding: 1rem;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal {
+            width: 100%;
+            max-width: 400px;
+            background: var(--panel);
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+        }
+        .modal h2 { font-size: 1.1rem; margin-bottom: 0.5rem; color: #fca5a5; }
+        .modal p { font-size: 0.88rem; color: var(--muted); line-height: 1.5; margin-bottom: 1.35rem; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 0.65rem; }
+
+        @media (max-width: 1024px) {
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+            .content-grid, .bottom-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 520px) {
+            .kpi-grid { grid-template-columns: 1fr; }
+            header { padding: 0.8rem 1rem; }
+            main { padding: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="brand">
+            <div class="brand-dot" id="liveDot"></div>
+            <div>
+                <h1>Smart People Control Center</h1>
+                <span>CAM-01 Pintu Masuk • Kiraan Masuk, Keluar &amp; Di Dalam</span>
+            </div>
+        </div>
+        <div class="header-actions">
+            <div class="pill">AI: <strong id="statusBackend">Memuatkan...</strong></div>
+            <div class="pill">FPS: <strong id="statusFps">0.0</strong></div>
+            <div class="pill">Dalam Skrin: <strong id="statusActive">0</strong></div>
+            <a class="btn btn-primary" href="/export/csv" id="exportCsvBtn">⬇ Export CSV</a>
+            <form method="POST" action="/logout" style="display:inline;">
+                <button class="btn" type="submit">Log Keluar ({{ username }})</button>
+            </form>
+        </div>
+    </header>
+
+    <main>
+        <!-- KPI Cards -->
+        <section class="kpi-grid">
+            <div class="kpi-card" id="occupancyCard" style="--card-accent: #a855f7;">
+                <div class="kpi-label">Anggaran Di Dalam</div>
+                <div class="kpi-value" id="cntOccupancy" style="color: #d8b4fe;">0</div>
+                <div class="kpi-sub" id="occupancySub">Masuk − Keluar (semasa)</div>
+            </div>
+            <div class="kpi-card" style="--card-accent: #22c55e;">
+                <div class="kpi-label">Masuk (In)</div>
+                <div class="kpi-value" id="cntMasuk" style="color: #4ade80;">0</div>
+                <div class="kpi-sub" id="pctMasuk">0% daripada jumlah laluan</div>
+            </div>
+            <div class="kpi-card" style="--card-accent: #f59e0b;">
+                <div class="kpi-label">Keluar (Out)</div>
+                <div class="kpi-value" id="cntKeluar" style="color: #fbbf24;">0</div>
+                <div class="kpi-sub" id="pctKeluar">0% daripada jumlah laluan</div>
+            </div>
+            <div class="kpi-card" style="--card-accent: #06b6d4;">
+                <div class="kpi-label">Jumlah Laluan (Footfall)</div>
+                <div class="kpi-value" id="cntTotal">0</div>
+                <div class="kpi-sub" id="todayDateLabel">Masuk + Keluar hari ini</div>
+            </div>
+        </section>
+
+        <!-- Live Feed + Calibration Panel -->
+        <section class="content-grid">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Paparan Live Feed (AI Real-Time)</div>
+                    <span class="muted-time" id="camStatusText">Menyambung kamera...</span>
+                </div>
+                <div class="video-wrap">
+                    <img src="/video" alt="Live People Stream" id="liveVideo">
+                    <div class="live-badge">● LIVE</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Panel Kawalan &amp; Kalibrasi</div>
+                    <span class="muted-time">Auto-simpan</span>
+                </div>
+                <div class="card-body">
+                    <div class="control-group">
+                        <div class="control-row">
+                            <label for="orientationSelect">Orientasi Garisan Kiraan</label>
+                        </div>
+                        <select id="orientationSelect">
+                            <option value="horizontal" {% if settings.line_orientation == 'horizontal' %}selected{% endif %}>Mendatar (Atas ↔ Bawah)</option>
+                            <option value="vertical" {% if settings.line_orientation == 'vertical' %}selected{% endif %}>Menegak (Kiri ↔ Kanan)</option>
+                        </select>
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-row">
+                            <label for="linePosSlider">Kedudukan Garisan Kiraan</label>
+                            <strong id="linePosVal">{{ settings.line_pos_pct }}%</strong>
+                        </div>
+                        <input type="range" id="linePosSlider" min="10" max="90" value="{{ settings.line_pos_pct }}">
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-row">
+                            <label for="roiTopSlider">Had Atas Zon ROI</label>
+                            <strong id="roiTopVal">{{ settings.roi_top_pct }}%</strong>
+                        </div>
+                        <input type="range" id="roiTopSlider" min="0" max="75" value="{{ settings.roi_top_pct }}">
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-row">
+                            <label for="roiBottomSlider">Had Bawah Zon ROI</label>
+                            <strong id="roiBottomVal">{{ settings.roi_bottom_pct }}%</strong>
+                        </div>
+                        <input type="range" id="roiBottomSlider" min="25" max="100" value="{{ settings.roi_bottom_pct }}">
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-row">
+                            <label for="confSlider">Tahap Keyakinan AI (Confidence)</label>
+                            <strong id="confVal">{{ (settings.confidence_threshold * 100) | int }}%</strong>
+                        </div>
+                        <input type="range" id="confSlider" min="25" max="80" value="{{ (settings.confidence_threshold * 100) | int }}">
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-row">
+                            <label for="maxCapInput">Had Kapasiti Maksimum (0 = mati)</label>
+                        </div>
+                        <input type="number" id="maxCapInput" min="0" max="100000" value="{{ settings.max_capacity }}">
+                    </div>
+
+                    <div class="toggle-list">
+                        <label class="toggle-item">
+                            <span>Songsangkan Arah Masuk / Keluar</span>
+                            <input type="checkbox" id="toggleInvert" {% if settings.invert_direction %}checked{% endif %}>
+                        </label>
+                        <label class="toggle-item">
+                            <span>Papar Kotak Pengesanan &amp; ID</span>
+                            <input type="checkbox" id="toggleBoxes" {% if settings.show_boxes %}checked{% endif %}>
+                        </label>
+                        <label class="toggle-item">
+                            <span>Papar Zon ROI &amp; Garisan Kiraan</span>
+                            <input type="checkbox" id="toggleRoi" {% if settings.show_roi %}checked{% endif %}>
+                        </label>
+                    </div>
+
+                    <button class="btn btn-danger" id="openResetModalBtn" style="width:100%; justify-content:center;">
+                        🗑 Reset Semua Kiraan
+                    </button>
+                    <div class="save-toast" id="saveToast"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Hourly Chart + Live Log -->
+        <section class="bottom-grid">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Graf Masuk &amp; Keluar Mengikut Jam (Hari Ini)</div>
+                    <span class="muted-time" id="chartDateLabel">00:00 – 23:00</span>
+                </div>
+                <div class="card-body">
+                    <div class="chart-box">
+                        <canvas id="hourlyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Log Aktiviti Terkini</div>
+                    <span class="muted-time">10 rekod terakhir</span>
+                </div>
+                <div class="card-body">
+                    <ul class="event-list" id="recentList">
+                        <li class="event-item"><span class="muted-time">Belum ada pergerakan dikira...</span></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Reset Confirmation Modal -->
+    <div class="modal-backdrop" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+        <div class="modal">
+            <h2 id="resetModalTitle">Sahkan Reset Kiraan</h2>
+            <p>
+                Adakah anda pasti mahu memadam <strong>semua rekod kiraan manusia (Masuk &amp; Keluar)</strong> dalam pangkalan data?
+                Tindakan ini tidak boleh dibatalkan. (Sila muat turun CSV dahulu jika perlu simpan laporan.)
+            </p>
+            <div class="modal-actions">
+                <button class="btn" id="cancelResetBtn">Batal</button>
+                <button class="btn btn-danger" id="confirmResetBtn">Ya, Padam Semua</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
